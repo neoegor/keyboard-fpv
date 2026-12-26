@@ -49,4 +49,6 @@ The simplified Acro controller tracks target rates with a 35 ms time constant. M
 
 ## Ironworks
 
-A freestyle industrial yard with bold ink outlines, bright painted steel, numbered concrete decks and a layered sky. Follow the central road under the bridge into the loading bays, dive through the towers or weave through the cranes. The rendered structures and collision shapes share the layout in `src/yard.ts`. Decorative trim is visual only. The pavement follows the camera with world-space markings extending beyond the yard.
+A freestyle industrial yard with bold ink outlines, bright painted steel, numbered concrete decks and a layered sky. Follow the central road under the bridge into the loading bays, dive through the towers or weave through the cranes. The pavement follows the camera with world-space markings extending beyond the yard.
+
+Edit the structures in `assets/ironworks/ironworks.blend` and export `ironworks.glb`. The game builds both the rendered map and collision grid from the exported triangles. Container paint is controlled by `assets/ironworks/palette.json`. See `assets/ironworks/README.md` for the workflow.

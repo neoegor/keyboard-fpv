@@ -3,13 +3,21 @@ import { createGame, drawGame, updateGame } from './game';
 import { bindKeyboard, clearInputEdges, createInput } from './input';
 import { enableAudio, updateAudio } from './motors';
 import { SceneType } from './scene';
+import { loadIronworks } from './ironworks';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 const renderer = new WebGLRenderer({ canvas, antialias: true });
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
-const game = createGame();
+const map = await loadIronworks().catch(error => {
+    document.querySelector('#start span')!.textContent = 'Map failed to load — reload';
+    throw error;
+});
+const game = createGame(map);
+document.querySelector('#start span')!.textContent = 'Start flight';
+document.querySelector<HTMLButtonElement>('#start')!.disabled = false;
+document.querySelector<HTMLButtonElement>('#open-rates')!.disabled = false;
 
 function resize(): void {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));

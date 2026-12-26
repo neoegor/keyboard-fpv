@@ -1,5 +1,5 @@
 import { createDrone, type Drone } from './drone';
-import { createYard, type Yard } from './yard';
+import type { Yard } from './yard';
 
 export type World = {
     drone: Drone;
@@ -7,8 +7,8 @@ export type World = {
     yard: Yard;
 };
 
-export function createWorld(): World {
+export function createWorld(yard: Yard): World {
     const groundY = 0;
 
-    return { drone: createDrone(groundY), groundY, yard: createYard() };
+    return { drone: createDrone(groundY), groundY, yard };
 }

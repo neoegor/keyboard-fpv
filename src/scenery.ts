@@ -1,5 +1,5 @@
 import * as T from 'three';
-import type { Yard } from './yard';
+import type { Ironworks } from './ironworks';
 
 function canvas2d(width: number, height: number): CanvasRenderingContext2D {
     const canvas = document.createElement('canvas');
@@ -81,19 +81,7 @@ function addSky(scene: T.Scene): void {
     scene.fog = new T.Fog(0xffedce, 60, 300);
 }
 
-function sign(scene: T.Scene, text: string, x: number, y: number, z: number, width: number): void {
-    const ctx = canvas2d(512, 96);
-    ctx.fillStyle = '#fff9df';
-    ctx.font = 'italic 900 78px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText(text, 256, 77, 500);
-    const mesh = new T.Mesh(new T.PlaneGeometry(width, width * 96 / 512),
-        new T.MeshBasicMaterial({ map: texture(ctx), transparent: true }));
-    mesh.position.set(x, y, z);
-    scene.add(mesh);
-}
-
-export function addScenery(scene: T.Scene, yard: Yard): void {
+export function addScenery(scene: T.Scene, map: Ironworks): void {
     addSky(scene);
     const sun = new T.DirectionalLight(0xffecd0, 2.45);
     sun.position.set(-55, 85, 32);
@@ -104,33 +92,5 @@ export function addScenery(scene: T.Scene, yard: Yard): void {
     sun.shadow.normalBias = 0.055;
     scene.add(sun, new T.HemisphereLight(0xe4f0ff, 0xb1a3b6, 1.85));
 
-    const cube = new T.BoxGeometry();
-    const blocks = new T.InstancedMesh(cube, new T.MeshLambertMaterial(), yard.parts.length);
-    const edge = new T.EdgesGeometry(cube).getAttribute('position');
-    const lines: number[] = [];
-    const object = new T.Object3D();
-    const point = new T.Vector3();
-    yard.parts.forEach((part, i) => {
-        object.position.copy(part.centre);
-        object.rotation.z = part.angle;
-        object.scale.copy(part.size);
-        object.updateMatrix();
-        blocks.setMatrixAt(i, object.matrix);
-        blocks.setColorAt(i, new T.Color(part.colour));
-        if (!part.outline) return;
-        for (let j = 0; j < edge.count; j++) {
-            point.fromBufferAttribute(edge, j).applyMatrix4(object.matrix);
-            lines.push(point.x, point.y, point.z);
-        }
-    });
-    blocks.castShadow = blocks.receiveShadow = true;
-    const ink = new T.BufferGeometry();
-    ink.setAttribute('position', new T.Float32BufferAttribute(lines, 3));
-    scene.add(blocks, new T.LineSegments(ink, new T.LineBasicMaterial({ color: 0x181e2a })));
-    sign(scene, 'BAY 01', -11, 7.6, -54.73, 10);
-    sign(scene, 'BAY 02', 0, 7.6, -54.73, 10);
-    sign(scene, 'BAY 03', 11, 7.6, -54.73, 10);
-    for (const [x, z, count] of [[-27, -22.75, 4], [15, -31.75, 6]]) {
-        for (let i = 0; i < count; i++) sign(scene, `0${i + 1}`, x, 2.5 + i * 5, z, 11);
-    }
+    scene.add(map.mesh, map.lines);
 }

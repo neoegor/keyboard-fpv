@@ -3,6 +3,8 @@ import { createQuad, motorSpeed } from './quad';
 import { addScenery } from './scenery';
 import { createPavement } from './pavement';
 import type { World } from './world';
+import type { Ironworks } from './ironworks';
+import { rayDistance } from './yard';
 import type { Rates } from './rates';
 
 export enum CameraMode {
@@ -20,9 +22,9 @@ export type WorldRenderer = {
     mode: CameraMode;
 };
 
-export function createWorldRenderer(world: World): WorldRenderer {
+export function createWorldRenderer(map: Ironworks): WorldRenderer {
     const scene = new T.Scene();
-    addScenery(scene, world.yard);
+    addScenery(scene, map);
     const camera = new T.PerspectiveCamera(85, 1, 0.035, 450);
     const ground = createPavement();
     scene.add(ground);
@@ -37,7 +39,7 @@ export function createWorldRenderer(world: World): WorldRenderer {
 
 const behind = new T.Vector3();
 const ray = new T.Ray();
-const hit = new T.Vector3();
+const DOWN = new T.Vector3(0, -1, 0);
 
 export function drawWorld(view: WorldRenderer, world: World, renderer: T.WebGLRenderer, rates: Rates): void {
     const { camera, quad, mode } = view;
@@ -47,11 +49,8 @@ export function drawWorld(view: WorldRenderer, world: World, renderer: T.WebGLRe
     quad.body.visible = mode !== CameraMode.FPV;
     view.shadow.visible = quad.body.visible;
     if (view.shadow.visible) {
-        let floor = world.groundY;
-        for (const { min, max } of world.yard.solids) {
-            if (position.x < min.x || position.x > max.x || position.z < min.z || position.z > max.z) continue;
-            if (max.y < position.y) floor = Math.max(floor, max.y);
-        }
+        ray.set(position, DOWN);
+        const floor = position.y - rayDistance(world.yard, ray, position.y - world.groundY);
         view.shadow.position.set(position.x, floor + 0.006, position.z);
         view.shadow.material.opacity = 0.6 / (1 + 0.4 * (position.y - floor));
     }
@@ -69,10 +68,7 @@ export function drawWorld(view: WorldRenderer, world: World, renderer: T.WebGLRe
             behind.normalize().multiplyScalar(0.95);
             behind.y = 0.33;
             ray.set(position, behind.normalize());
-            let distance = 1;
-            for (const box of world.yard.solids) {
-                if (ray.intersectBox(box, hit)) distance = Math.min(distance, position.distanceTo(hit) - 0.04);
-            }
+            const distance = rayDistance(world.yard, ray, 1.04) - 0.04;
             camera.position.copy(position).addScaledVector(behind, Math.max(0.1, distance));
             camera.lookAt(position);
             camera.rotateX(0.12);

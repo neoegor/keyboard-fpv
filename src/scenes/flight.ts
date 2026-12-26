@@ -1,5 +1,6 @@
 import type { WebGLRenderer } from 'three';
 import { Vector3 } from 'three';
+import type { Ironworks } from '../ironworks';
 import { createDrone, updateVelocities } from '../drone';
 import { moveDrone } from '../collision';
 import { Key, type Input } from '../input';
@@ -24,14 +25,14 @@ export type FlightScene = {
     checkpointStatus: HTMLElement;
 };
 
-export function createFlight(rates: Rates): FlightScene {
-    const world = createWorld();
+export function createFlight(rates: Rates, map: Ironworks): FlightScene {
+    const world = createWorld(map.yard);
 
     const flight: FlightScene = {
         world,
         rates,
         sticks: createSticks(),
-        view: createWorldRenderer(world),
+        view: createWorldRenderer(map),
         hud: document.querySelector<HTMLElement>('#flight-hud')!,
         tilt: document.querySelector<HTMLElement>('#camera-angle')!,
         cameraLabel: document.querySelector<HTMLElement>('#camera-mode')!,

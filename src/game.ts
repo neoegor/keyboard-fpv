@@ -1,5 +1,6 @@
 import type { WebGLRenderer } from 'three';
 import type { Input } from './input';
+import type { Ironworks } from './ironworks';
 import { defaultRates } from './rates';
 import { RequestType, SceneType, type SceneRequest } from './scene';
 import { createMenu, updateMenu, type MenuScene } from './scenes/menu';
@@ -11,13 +12,13 @@ export type Game = {
     flight: FlightScene;
 };
 
-export function createGame(): Game {
+export function createGame(map: Ironworks): Game {
     const rates = defaultRates();
 
     return {
         current: SceneType.MENU,
         menu: createMenu(rates),
-        flight: createFlight(rates),
+        flight: createFlight(rates, map),
     };
 }
 
