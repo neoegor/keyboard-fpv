@@ -1,5 +1,6 @@
 import * as T from 'three';
-import { createQuad, motorSpeed } from './quad';
+import { createQuad } from './quad';
+import { motorSpeed } from './drone';
 import { addScenery } from './scenery';
 import { createPavement } from './pavement';
 import type { World } from './world';

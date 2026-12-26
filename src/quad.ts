@@ -1,14 +1,4 @@
 import * as T from 'three';
-import type { Drone } from './drone';
-
-export function motorSpeed(drone: Drone, motor: number): number {
-    const side = motor % 2 ? 1 : -1;
-    const end = motor < 2 ? -1 : 1;
-    const { x, y, z } = drone.angularVelocity;
-    const correction = (side * z - end * x + side * end * y) * 0.012;
-
-    return T.MathUtils.clamp(drone.motorSpeed + correction, 0, 1);
-}
 
 export function createQuad() {
     const body = new T.Group();

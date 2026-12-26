@@ -6,6 +6,7 @@
     "dev": "vite",
     "check": "tsc --noEmit",
     "build": "npm run check && vite build --base=./",
+    "build:pages": "npm run build -- --outDir docs",
     "preview": "vite preview"
   },
   "dependencies": {

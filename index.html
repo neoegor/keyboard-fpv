@@ -12,7 +12,7 @@
       <div class="location">01 &nbsp; / &nbsp; IRONWORKS &nbsp; • &nbsp; FREESTYLE</div>
       <h1>Keyboard <em>FPV</em></h1>
       <button id="start" disabled><kbd>Enter</kbd> <span>Loading Ironworks…</span></button>
-      <button id="open-rates" disabled class="secondary" aria-haspopup="dialog">Flight settings</button>
+      <button id="open-rates" disabled class="secondary" aria-haspopup="dialog"><kbd data-key="SETTINGS">M</kbd> Flight settings</button>
       <div id="checkpoint-actions" hidden>
         <button id="save-checkpoint" class="secondary">Save checkpoint</button>
         <button id="clear-checkpoint" class="secondary">Clear checkpoint</button>
@@ -55,7 +55,7 @@
           <div id="bindings"></div>
         </section>
         <div class="travel">
-          <label>Camera tilt <output id="tilt-value"></output>
+          <label>Camera angle <output id="tilt-value"></output>
             <input type="range" name="tilt" min="0" max="60" step="1" />
           </label>
           <label>FPV vertical FOV <output id="fov-value"></output>
@@ -74,9 +74,10 @@
     <aside id="flight-hud" hidden>
       <div class="shortcuts">
         <span><kbd>Esc</kbd>Menu</span>
+        <span><kbd data-key="SETTINGS"></kbd>Settings</span>
         <span><kbd data-key="RESET"></kbd>Reset</span>
-        <span><kbd data-key="CAMERA"></kbd><b id="camera-mode">FPV</b></span>
-        <span><kbd data-key="TILT_UP"></kbd><kbd data-key="TILT_DOWN"></kbd>Tilt <span id="camera-angle"></span></span>
+        <span><kbd data-key="CAMERA"></kbd>View</span>
+        <span><kbd data-key="TILT_UP"></kbd><kbd data-key="TILT_DOWN"></kbd>Camera angle <span id="camera-angle"></span></span>
       </div>
       <div class="shortcuts checkpoint-info">
         <span><kbd data-key="SET_CHECKPOINT"></kbd>Save</span>

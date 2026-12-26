@@ -5,16 +5,24 @@ import { RequestType, SceneType, type SceneRequest } from '../scene';
 
 export type MenuScene = {
     element: HTMLElement;
+    startLabel: HTMLElement;
+    checkpoints: HTMLElement;
     startRequested: boolean;
+    openSettings: () => void;
 };
 
 export function createMenu(rates: Rates): MenuScene {
-    setupRatesPanel(rates);
+    const button = document.querySelector<HTMLButtonElement>('#start')!;
     const menu = {
         element: document.querySelector<HTMLElement>('#menu')!,
+        startLabel: button.querySelector('span')!,
+        checkpoints: document.querySelector<HTMLElement>('#checkpoint-actions')!,
         startRequested: false,
+        openSettings: setupRatesPanel(rates),
     };
-    const button = menu.element.querySelector('#start')!;
+    menu.startLabel.textContent = 'Start flight';
+    button.disabled = false;
+    document.querySelector<HTMLButtonElement>('#open-rates')!.disabled = false;
     button.addEventListener('click', () => {
         menu.startRequested = true;
     });
@@ -26,7 +34,8 @@ export function updateMenu(menu: MenuScene, input: Input): SceneRequest {
     if (!menu.startRequested && !input.pressed.has(Key.ENTER)) return null;
 
     menu.startRequested = false;
-    menu.element.querySelector('span')!.textContent = 'Resume flight';
+    menu.startLabel.textContent = 'Resume flight';
+    menu.checkpoints.hidden = false;
 
     return { type: RequestType.SWITCH, target: SceneType.FLIGHT };
 }

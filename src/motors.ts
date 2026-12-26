@@ -1,5 +1,4 @@
-import type { Drone } from './drone';
-import { motorSpeed } from './quad';
+import { motorSpeed, type Drone } from './drone';
 
 function createAudio() {
     const context = new AudioContext();

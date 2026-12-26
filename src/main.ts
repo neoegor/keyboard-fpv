@@ -15,17 +15,23 @@ const map = await loadIronworks().catch(error => {
     throw error;
 });
 const game = createGame(map);
-document.querySelector('#start span')!.textContent = 'Start flight';
-document.querySelector<HTMLButtonElement>('#start')!.disabled = false;
-document.querySelector<HTMLButtonElement>('#open-rates')!.disabled = false;
+let needsRedraw = true;
 
 function resize(): void {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    needsRedraw = true;
 }
 
 window.addEventListener('resize', resize);
 resize();
+canvas.addEventListener('webglcontextrestored', () => {
+    renderer.shadowMap.needsUpdate = true;
+    needsRedraw = true;
+});
+document.querySelector('#rates')!.addEventListener('input', () => {
+    needsRedraw = true;
+});
 
 const input = createInput();
 bindKeyboard(input);
@@ -50,7 +56,10 @@ renderer.setAnimationLoop((timeMs) => {
         accumulator -= FIXED_DT;
     }
 
-    const flying = game.current === SceneType.FLIGHT && !document.hidden && document.hasFocus();
-    updateAudio(game.flight.world.drone, flying ? game.flight.rates.volume : 0);
+    if (!needsRedraw && game.current === SceneType.MENU) return;
+
+    needsRedraw = game.current === SceneType.FLIGHT;
+    const audible = game.current === SceneType.FLIGHT && !document.hidden && document.hasFocus();
+    updateAudio(game.flight.world.drone, audible ? game.flight.rates.volume : 0);
     drawGame(game, renderer);
 });

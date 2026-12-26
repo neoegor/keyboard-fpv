@@ -13,15 +13,15 @@ Mode 2, with a directional cluster for each hand:
 | Roll | `J` left | `L` right |
 | Pitch | `I` forward | `K` backward |
 
-By default, pitch, roll and yaw jump to half stick while held and centre instantly on release. Throttle moves at 0.5 units/s and holds on release. Opposing keys cancel each other.
+By default, all axes move linearly at 2 units/s on press, targeting half stick for pitch, roll and yaw and full travel for throttle. Release returns to centre linearly at 2 units/s for rotation and 0.1 units/s for throttle. All accelerations default to zero. Opposing keys cancel each other.
 
 Each axis has a keypress target (fraction of the distance from centre to edge) and independent press and release settings. Instant jumps to target. Linear starts at a set speed with optional constant acceleration, which resets on direction or phase changes. Exponential approaches the target with a configurable time constant. Release targets centre (0.5 for throttle, 0 otherwise) or Hold keeps the last value.
 
-In Acro mode, stick positions command local angular rates. Defaults are linear, with full-stick rates of 360°/s for pitch and roll and 180°/s for yaw. Holding `L` commands 180°/s by default. Release it to stop rolling. The drone stays banked; it never auto-levels.
+In Acro mode, stick positions command local angular rates. Pitch, roll and yaw default to 470°/s with 45% expo. Holding `L` ramps the roll command to 156°/s in 0.25 s. Release it to ramp back to zero. The drone stays banked; it never auto-levels.
 
-`FlightScene` owns the sticks separately from `World`. All axes start centred. Throttle starts at 0.5 and ranges from 0 to 1. Full throttle travel defaults to two seconds.
+`FlightScene` owns the sticks separately from `World`. All axes start centred. Throttle starts at 0.5 and ranges from 0 to 1. Full throttle travel defaults to half a second.
 
-Esc → Flight settings has three tabs: Sticks for per-axis movement, Rates for maximum rotation rates and cubic expo, and Keys for remapping flight controls (occupied bindings swap). Each tab resets independently. Camera tilt, FPV vertical FOV and motor volume are shared. Settings persist locally. Keep physics fixed while comparing keyboard controls.
+`M` opens Flight settings directly from flight or the menu. Flight stays paused until Enter resumes it from the menu. Esc closes settings or pauses flight. Settings has three tabs: Sticks for per-axis movement, Rates for maximum rotation rates and cubic expo, and Keys for remapping flight controls. Each tab resets independently. Individual keys can also be reset to their defaults. Remapping or resetting a key swaps occupied bindings. Camera angle, FPV vertical FOV and motor volume are shared. Settings persist locally. Keep physics fixed while comparing keyboard controls.
 
 `C` cycles FPV, chase and a fixed tracking camera. ↑ and ↓ change camera tilt. The external views show a 5-inch freestyle quad. Its prop animation and synthesised motor sounds use four estimated motor speeds derived from collective motor speed and body rates.
 
@@ -49,6 +49,8 @@ The simplified Acro controller tracks target rates with a 35 ms time constant. M
 
 ## Ironworks
 
+Keep the menu, settings and HUD palette independent of the world. The UI uses the split keyboard’s black, white, grey and red. The red, yellow and blue containers define the yard’s three matching paint colours.
+
 A freestyle industrial yard with bold ink outlines, bright painted steel, numbered concrete decks and a layered sky. Follow the central road under the bridge into the loading bays, dive through the towers or weave through the cranes. The pavement follows the camera with world-space markings extending beyond the yard.
 
-Edit the structures in `assets/ironworks/ironworks.blend` and export `ironworks.glb`. The game builds both the rendered map and collision grid from the exported triangles. Container paint is controlled by `assets/ironworks/palette.json`. See `assets/ironworks/README.md` for the workflow.
+Edit the structures in `assets/ironworks/ironworks.blend` and export `ironworks.glb`. The game builds both the rendered map and collision grid from the exported triangles. Container and matching structural paint is controlled by `assets/ironworks/palette.json`. See `assets/ironworks/README.md` for the workflow.

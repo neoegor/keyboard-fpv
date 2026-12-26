@@ -15,6 +15,7 @@ export enum Key {
     ROLL_RIGHT,
     SET_CHECKPOINT,
     CLEAR_CHECKPOINT,
+    SETTINGS,
 }
 
 const DEFAULTS: [Key, string, string][] = [
@@ -22,9 +23,10 @@ const DEFAULTS: [Key, string, string][] = [
     [Key.YAW_LEFT, 'Yaw left', 'KeyS'], [Key.YAW_RIGHT, 'Yaw right', 'KeyF'],
     [Key.PITCH_FORWARD, 'Pitch forward', 'KeyI'], [Key.PITCH_BACK, 'Pitch back', 'KeyK'],
     [Key.ROLL_LEFT, 'Roll left', 'KeyJ'], [Key.ROLL_RIGHT, 'Roll right', 'KeyL'],
-    [Key.TILT_UP, 'Tilt up', 'ArrowUp'], [Key.TILT_DOWN, 'Tilt down', 'ArrowDown'],
+    [Key.TILT_UP, 'Camera angle up', 'ArrowUp'], [Key.TILT_DOWN, 'Camera angle down', 'ArrowDown'],
     [Key.RESET, 'Reset drone', 'KeyR'], [Key.CAMERA, 'Cycle camera', 'KeyC'],
     [Key.SET_CHECKPOINT, 'Save checkpoint', 'KeyP'], [Key.CLEAR_CHECKPOINT, 'Clear checkpoint', 'KeyO'],
+    [Key.SETTINGS, 'Flight settings', 'KeyM'],
 ];
 
 const bindings = new Map<string, Key>();
@@ -32,13 +34,18 @@ const STORAGE = 'keyboard-fpv.keys.v1';
 
 export function setupBindings(dialog: HTMLDialogElement): () => void {
     const list = document.querySelector('#bindings')!;
-    const buttons = DEFAULTS.map(([, label], index) => {
+    const buttons = DEFAULTS.map(([, label, defaultCode], index) => {
         const row = document.createElement('div');
         row.textContent = label;
         const button = document.createElement('button');
         button.type = 'button';
         button.setAttribute('aria-label', label);
-        row.append(button);
+        const reset = document.createElement('button');
+        reset.type = 'button';
+        reset.textContent = 'Reset';
+        reset.setAttribute('aria-label', `Reset ${label} to ${keyLabel(defaultCode)}`);
+        reset.onclick = () => assign(index, defaultCode);
+        row.append(button, reset);
         list.append(row);
         button.onclick = () => {
             listening = index;
@@ -49,7 +56,7 @@ export function setupBindings(dialog: HTMLDialogElement): () => void {
             refresh();
         };
 
-        return button;
+        return { button, reset };
     });
     let listening = -1;
     const defaults = DEFAULTS.map(entry => entry[2]);
@@ -65,17 +72,22 @@ export function setupBindings(dialog: HTMLDialogElement): () => void {
         // Local storage may be unavailable.
     }
 
+    function keyLabel(code: string): string {
+        return code.replace(/^(Key|Digit)/, '').replace('ArrowUp', '↑').replace('ArrowDown', '↓');
+    }
+
     function refresh(): void {
         bindings.clear();
         codes.forEach((code, index) => {
             bindings.set(code, DEFAULTS[index][0]);
-            buttons[index].textContent = code.replace(/^(Key|Digit)/, '').replace('ArrowUp', '↑').replace('ArrowDown', '↓');
+            buttons[index].button.textContent = keyLabel(code);
+            buttons[index].reset.disabled = code === defaults[index];
         });
         bindings.set('Enter', Key.ENTER);
         bindings.set('Escape', Key.ESCAPE);
         for (const hint of document.querySelectorAll<HTMLElement>('[data-key]')) {
             const index = DEFAULTS.findIndex(([key]) => Key[key] === hint.dataset.key);
-            hint.textContent = buttons[index].textContent;
+            hint.textContent = keyLabel(codes[index]);
         }
     }
 
@@ -88,18 +100,26 @@ export function setupBindings(dialog: HTMLDialogElement): () => void {
         }
     }
 
+    function assign(index: number, code: string): void {
+        const conflict = codes.indexOf(code);
+        if (conflict >= 0) codes[conflict] = codes[index];
+        codes[index] = code;
+        listening = -1;
+        save();
+    }
+
     refresh();
     dialog.addEventListener('keydown', event => {
         if (listening < 0 || event.code === 'Tab') return;
         event.preventDefault();
         if (!event.code || event.repeat || event.metaKey || event.altKey || event.ctrlKey) return;
-        if (event.code !== 'Escape' && event.code !== 'Enter') {
-            const conflict = codes.indexOf(event.code);
-            if (conflict >= 0) codes[conflict] = codes[listening];
-            codes[listening] = event.code;
+        if (event.code === 'Escape' || event.code === 'Enter') {
+            listening = -1;
+            refresh();
+
+            return;
         }
-        listening = -1;
-        save();
+        assign(listening, event.code);
     });
 
     return () => {
@@ -111,36 +131,35 @@ export function setupBindings(dialog: HTMLDialogElement): () => void {
 export type Input = {
     pressed: Set<Key>;
     held: Set<Key>;
-    released: Set<Key>;
 };
 
 export function createInput(): Input {
     return {
         pressed: new Set(),
         held: new Set(),
-        released: new Set(),
     };
 }
 
 export function bindKeyboard(input: Input): void {
-    document.querySelector('#rates')!.addEventListener('close', () => {
+    function clearKeyboard(): void {
         input.held.clear();
         clearInputEdges(input);
-    });
+    }
+
+    const dialog = document.querySelector<HTMLDialogElement>('#rates')!;
+    dialog.addEventListener('close', clearKeyboard);
+    window.addEventListener('blur', clearKeyboard);
     window.addEventListener('keydown', (event) => {
-        if (event.target instanceof Element && event.target.closest('dialog, button')) return;
+        if (dialog.open || event.defaultPrevented) return;
         if (event.altKey || event.ctrlKey || event.metaKey) return;
 
         const key = bindings.get(event.code);
         if (key === undefined) return;
+        if (key !== Key.SETTINGS && event.target instanceof Element && event.target.closest('button')) return;
 
         event.preventDefault();
-        if (event.repeat && (key === Key.TILT_UP || key === Key.TILT_DOWN)) {
-            input.pressed.add(key);
-
-            return;
-        }
-        if (event.repeat || input.held.has(key)) return;
+        const repeatable = key === Key.TILT_UP || key === Key.TILT_DOWN;
+        if ((event.repeat || input.held.has(key)) && !repeatable) return;
 
         input.pressed.add(key);
         input.held.add(key);
@@ -148,19 +167,10 @@ export function bindKeyboard(input: Input): void {
 
     window.addEventListener('keyup', (event) => {
         const key = bindings.get(event.code);
-        if (key === undefined || !input.held.has(key)) return;
-
-        input.held.delete(key);
-        input.released.add(key);
-    });
-
-    window.addEventListener('blur', () => {
-        input.held.clear();
-        clearInputEdges(input);
+        if (key !== undefined) input.held.delete(key);
     });
 }
 
 export function clearInputEdges(input: Input): void {
     input.pressed.clear();
-    input.released.clear();
 }

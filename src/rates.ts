@@ -5,6 +5,9 @@ export enum Movement {
     HOLD,
 }
 
+export const ROTATION_AXES = ['yaw', 'pitch', 'roll'] as const;
+export const AXES = ['throttle', ...ROTATION_AXES] as const;
+
 export type Phase = {
     movement: Movement;
     speed: number;
@@ -33,27 +36,27 @@ export type Rates = {
     volume: number;
 };
 
-function phase(movement: Movement, speed = 2): Phase {
-    return { movement, speed, acceleration: 0, responseMs: 100 };
+function linear(speed: number): Phase {
+    return { movement: Movement.LINEAR, speed, acceleration: 0, responseMs: 100 };
 }
 
-function direct(max: number): AxisRates {
+function rotationDefaults(): AxisRates {
     return {
-        max, expo: 0, keyPress: 0.5,
-        press: phase(Movement.INSTANT),
-        release: phase(Movement.INSTANT),
+        max: 470, expo: 0.45, keyPress: 0.5,
+        press: linear(2),
+        release: linear(2),
     };
 }
 
 export function defaultRates(): Rates {
     return {
-        pitch: direct(360),
-        roll: direct(360),
-        yaw: direct(180),
+        pitch: rotationDefaults(),
+        roll: rotationDefaults(),
+        yaw: rotationDefaults(),
         throttle: {
             keyPress: 1,
-            press: phase(Movement.LINEAR, 0.5),
-            release: phase(Movement.HOLD, 0.5),
+            press: linear(2),
+            release: linear(0.1),
         },
         cameraTiltDegrees: 25,
         fov: 85,

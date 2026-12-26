@@ -1,6 +1,6 @@
 # Ironworks
 
-Edit `palette.json` to recolour the containers in game. The keys match the Blender materials `Cargo.orange`, `Cargo.ocean` and `Cargo.yellow`. Reload the page after saving. No Blender export is needed. The game's overrides do not change the Blender viewport.
+Edit `palette.json` to recolour containers and matching yard paint in game. The keys follow the original Blender names: `orange` controls `Cargo.orange` and `Mill orange`, `ocean` controls `Cargo.ocean` and `Mill teal`, and `yellow` controls `Cargo.yellow` and `Safety paint`. Reload the page after saving. No Blender export is needed. The game's overrides do not change the Blender viewport.
 
 ## Editing the layout
 

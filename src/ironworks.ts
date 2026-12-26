@@ -5,6 +5,9 @@ import mapUrl from '../assets/ironworks/ironworks.glb?url';
 import { createYard } from './yard';
 
 const PAINT = new Map(Object.entries(palette).map(([name, hex]) => [`Cargo.${name}`, new T.Color(hex)]));
+PAINT.set('Mill orange', new T.Color(palette.orange));
+PAINT.set('Mill teal', new T.Color(palette.ocean));
+PAINT.set('Safety paint', new T.Color(palette.yellow));
 
 export type Ironworks = ReturnType<typeof prepareIronworks>;
 
@@ -14,7 +17,7 @@ export async function loadIronworks(): Promise<Ironworks> {
     return prepareIronworks(scene);
 }
 
-export function prepareIronworks(scene: T.Object3D) {
+function prepareIronworks(scene: T.Object3D) {
     // Bake static transforms once, using the same triangles for physics and rendering.
     scene.updateMatrixWorld(true);
     const vertices: number[] = [];

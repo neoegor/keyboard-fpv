@@ -1,12 +1,11 @@
-import type { WebGLRenderer } from 'three';
-import { Vector3 } from 'three';
+import { Vector3, type WebGLRenderer } from 'three';
 import type { Ironworks } from '../ironworks';
 import { createDrone, updateVelocities } from '../drone';
 import { moveDrone } from '../collision';
 import { Key, type Input } from '../input';
 import type { Rates } from '../rates';
-import { saveRates } from '../ratesPanel';
-import { CameraMode, createWorldRenderer, drawWorld, spinProps, type WorldRenderer } from '../render';
+import { saveRates } from '../preferences';
+import { createWorldRenderer, drawWorld, spinProps, type WorldRenderer } from '../render';
 import { RequestType, SceneType, type SceneRequest } from '../scene';
 import { createSticks, updateSticks, type Sticks } from '../sticks';
 import { createWorld, type World } from '../world';
@@ -18,11 +17,10 @@ export type FlightScene = {
     view: WorldRenderer;
     hud: HTMLElement;
     tilt: HTMLElement;
-    cameraLabel: HTMLElement;
     leftStick: HTMLElement;
     rightStick: HTMLElement;
     checkpoint: { position: Vector3; heading: number } | null;
-    checkpointStatus: HTMLElement;
+    checkpointLabels: NodeListOf<HTMLElement>;
 };
 
 export function createFlight(rates: Rates, map: Ironworks): FlightScene {
@@ -35,11 +33,10 @@ export function createFlight(rates: Rates, map: Ironworks): FlightScene {
         view: createWorldRenderer(map),
         hud: document.querySelector<HTMLElement>('#flight-hud')!,
         tilt: document.querySelector<HTMLElement>('#camera-angle')!,
-        cameraLabel: document.querySelector<HTMLElement>('#camera-mode')!,
         leftStick: document.querySelector<HTMLElement>('#left-stick')!,
         rightStick: document.querySelector<HTMLElement>('#right-stick')!,
         checkpoint: null,
-        checkpointStatus: document.querySelector<HTMLElement>('#checkpoint-status')!,
+        checkpointLabels: document.querySelectorAll<HTMLElement>('#checkpoint-status, #pause-checkpoint'),
     };
     document.querySelector('#save-checkpoint')!.addEventListener('click', () => {
         saveCheckpoint(flight);
@@ -59,14 +56,12 @@ function saveCheckpoint(flight: FlightScene): void {
     const { position, orientation } = flight.world.drone;
     const forward = new Vector3(0, 0, -1).applyQuaternion(orientation);
     flight.checkpoint = { position: position.clone(), heading: Math.atan2(-forward.x, -forward.z) };
-    flight.checkpointStatus.textContent = `Checkpoint saved · ${position.y.toFixed(1)} m`;
-    document.querySelector('#pause-checkpoint')!.textContent = flight.checkpointStatus.textContent;
+    for (const label of flight.checkpointLabels) label.textContent = `Checkpoint saved · ${position.y.toFixed(1)} m`;
 }
 
 function clearCheckpoint(flight: FlightScene): void {
     flight.checkpoint = null;
-    flight.checkpointStatus.textContent = 'Original spawn';
-    document.querySelector('#pause-checkpoint')!.textContent = flight.checkpointStatus.textContent;
+    for (const label of flight.checkpointLabels) label.textContent = 'Original spawn';
 }
 
 function resetFlight(flight: FlightScene): void {
@@ -85,7 +80,6 @@ export function updateFlight(flight: FlightScene, dt: number, input: Input): Sce
 
     if (input.pressed.has(Key.CAMERA)) {
         flight.view.mode = (flight.view.mode + 1) % 3;
-        flight.cameraLabel.textContent = CameraMode[flight.view.mode];
     }
 
     if (input.pressed.has(Key.RESET)) {

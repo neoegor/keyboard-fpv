@@ -28,6 +28,15 @@ export function createDrone(groundY: number): Drone {
     };
 }
 
+export function motorSpeed(drone: Drone, motor: number): number {
+    const side = motor % 2 ? 1 : -1;
+    const end = motor < 2 ? -1 : 1;
+    const { x, y, z } = drone.angularVelocity;
+    const correction = (side * z - end * x + side * end * y) * 0.012;
+
+    return MathUtils.clamp(drone.motorSpeed + correction, 0, 1);
+}
+
 const rotationAxis = new Vector3();
 const deltaRotation = new Quaternion();
 const targetRate = new Vector3();

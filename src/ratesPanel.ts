@@ -1,40 +1,10 @@
-import { defaultRates, Movement, rateDegrees, type Rates } from './rates';
+import { AXES, ROTATION_AXES, defaultRates, Movement, rateDegrees, type Rates } from './rates';
 import { setupBindings } from './input';
+import { saveRates } from './preferences';
 
-const STORAGE_KEY = 'keyboard-fpv.rates.v1';
-const ROTATION_AXES = ['yaw', 'pitch', 'roll'] as const;
-const AXES = ['throttle', ...ROTATION_AXES] as const;
 const MOVEMENTS = ['Instant', 'Linear', 'Exponential', 'Hold'];
 
-export function saveRates(rates: Rates): void {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(rates));
-    } catch {
-        // Storage can be disabled; the current session still uses these rates.
-    }
-}
-
-function loadRates(): Rates {
-    const rates = defaultRates();
-    try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-        if (!saved) return rates;
-
-        rates.cameraTiltDegrees = saved.cameraTiltDegrees ?? rates.cameraTiltDegrees;
-        rates.volume = saved.volume ?? rates.volume;
-        rates.fov = saved.fov ?? rates.fov;
-        if (saved.travelSeconds > 0) rates.throttle.press.speed = 1 / saved.travelSeconds;
-        for (const axis of AXES) {
-            Object.assign(rates[axis], saved[axis]);
-        }
-    } catch {
-        return defaultRates();
-    }
-
-    return rates;
-}
-
-export function setupRatesPanel(rates: Rates): void {
+export function setupRatesPanel(rates: Rates): () => void {
     const dialog = document.querySelector<HTMLDialogElement>('#rates')!;
     const sticksTable = dialog.querySelector<HTMLTableSectionElement>('#axes tbody')!;
     const ratesTable = dialog.querySelector<HTMLTableSectionElement>('#rotation-rates tbody')!;
@@ -149,7 +119,7 @@ export function setupRatesPanel(rates: Rates): void {
             () => Math.round(rates[axis].expo * 100), value => rates[axis].expo = value / 100);
         curves[i].innerHTML = `
             <svg viewBox="0 0 100 48" aria-hidden="true">
-                <path d="M0 48 L100 0" stroke="#64788e" stroke-dasharray="4 4"/>
+                <path d="M0 48 L100 0" stroke="#857f76" stroke-dasharray="4 4"/>
                 <polyline fill="none" stroke="currentColor" stroke-width="2"/>
                 <circle r="3" fill="white"/>
             </svg>
@@ -179,11 +149,12 @@ export function setupRatesPanel(rates: Rates): void {
         volumeValue.value = `${volume.value}%`;
     }
 
-    Object.assign(rates, loadRates());
-    document.querySelector('#open-rates')!.addEventListener('click', () => {
+    function openSettings(): void {
         render();
         dialog.showModal();
-    });
+    }
+
+    document.querySelector('#open-rates')!.addEventListener('click', openSettings);
     reset.addEventListener('click', () => {
         const defaults = defaultRates();
         if (activeTab === 'keys-tab') {
@@ -209,4 +180,6 @@ export function setupRatesPanel(rates: Rates): void {
         document.querySelector<HTMLButtonElement>('#start')!.focus();
         saveRates(rates);
     });
+
+    return openSettings;
 }
