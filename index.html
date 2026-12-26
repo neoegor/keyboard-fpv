@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keyboard FPV</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <main id="menu">
+      <div class="location">01 &nbsp; / &nbsp; IRONWORKS &nbsp; • &nbsp; FREESTYLE</div>
+      <h1>Keyboard <em>FPV</em></h1>
+      <button id="start"><kbd>Enter</kbd> <span>Start flight</span></button>
+      <button id="open-rates" class="secondary" aria-haspopup="dialog">Flight settings</button>
+      <div id="checkpoint-actions" hidden>
+        <button id="save-checkpoint" class="secondary">Save checkpoint</button>
+        <button id="clear-checkpoint" class="secondary">Clear checkpoint</button>
+        <div id="pause-checkpoint" role="status">Original spawn</div>
+      </div>
+    </main>
+    <dialog id="rates" aria-labelledby="rates-title">
+      <form method="dialog" novalidate>
+        <h2 id="rates-title">Flight settings</h2>
+        <div role="tablist" aria-label="Flight settings">
+          <button type="button" role="tab" id="sticks-tab" aria-controls="stick-settings" aria-selected="true">Sticks</button>
+          <button type="button" role="tab" id="rates-tab" aria-controls="rate-settings" aria-selected="false" tabindex="-1">Rates</button>
+          <button type="button" role="tab" id="keys-tab" aria-controls="key-settings" aria-selected="false" tabindex="-1">Keys</button>
+        </div>
+        <section id="stick-settings" role="tabpanel" aria-labelledby="sticks-tab">
+          <p>Keypress sets the target distance from centre (0) to the edge (1). Release returns to centre unless set to Hold.</p>
+          <div class="table-wrap">
+            <table id="axes" aria-label="Stick behaviour">
+              <thead>
+                <tr><th>Axis</th><th>Throttle</th><th>Yaw</th><th>Pitch</th><th>Roll</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p>Linear uses stick units per second. Set acceleration to 0 for constant speed. Exponential covers 63% of the remaining distance per response time.</p>
+        </section>
+        <section id="rate-settings" role="tabpanel" aria-labelledby="rates-tab" hidden>
+          <p>Max rate sets full-stick speed. The dot shows the rate at your configured keypress after expo.</p>
+          <div class="table-wrap">
+            <table id="rotation-rates" aria-label="Rotation rates">
+              <thead>
+                <tr><th>Axis</th><th>Yaw</th><th>Pitch</th><th>Roll</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="key-settings" role="tabpanel" aria-labelledby="keys-tab" hidden>
+          <p>Select a binding and press a key. Occupied keys swap places. Esc cancels.</p>
+          <div id="bindings"></div>
+        </section>
+        <div class="travel">
+          <label>Camera tilt <output id="tilt-value"></output>
+            <input type="range" name="tilt" min="0" max="60" step="1" />
+          </label>
+          <label>FPV vertical FOV <output id="fov-value"></output>
+            <input type="range" name="fov" min="55" max="125" />
+          </label>
+          <label>Motor volume <output id="volume-value"></output>
+            <input type="range" name="volume" min="0" max="100" />
+          </label>
+        </div>
+        <footer>
+          <button type="button" class="secondary" id="defaults">Reset sticks</button>
+          <button>Done</button>
+        </footer>
+      </form>
+    </dialog>
+    <aside id="flight-hud" hidden>
+      <div class="shortcuts">
+        <span><kbd>Esc</kbd>Menu</span>
+        <span><kbd data-key="RESET"></kbd>Reset</span>
+        <span><kbd data-key="CAMERA"></kbd><b id="camera-mode">FPV</b></span>
+        <span><kbd data-key="TILT_UP"></kbd><kbd data-key="TILT_DOWN"></kbd>Tilt <span id="camera-angle"></span></span>
+      </div>
+      <div class="shortcuts checkpoint-info">
+        <span><kbd data-key="SET_CHECKPOINT"></kbd>Save</span>
+        <span><kbd data-key="CLEAR_CHECKPOINT"></kbd>Clear</span>
+        <span id="checkpoint-status" role="status">Original spawn</span>
+      </div>
+      <div id="sticks">
+        <div class="gimbal"><span id="left-stick"></span></div>
+        <div class="gimbal"><span id="right-stick"></span></div>
+      </div>
+    </aside>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
